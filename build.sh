@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
-# Rebuild index.html from the CV markdown and copy the photo and PDF.
+# Rebuild index.html and the web PDF from the one-column EU CV (cv/md/cv-viktor-ganin-main-eu.md) and copy the photo.
 set -euo pipefail
 SRC=$(cd "${CV_SRC:-$(dirname "$0")/../cv}" && pwd)
+CV=${CV_MD:-$SRC/cv/md/cv-viktor-ganin-main-eu.md}
+[[ -f $CV ]] || { echo "error: no CV at $CV" >&2; exit 1; }
 cd "$(dirname "$0")"
 cp "$SRC/viktor-ganin-photo.jpg" .
 
 # Public copy of the CV: no lines marked <!-- private --> (contacts), and no city.
 # The CV marks the city as <span data-city>City, </span>; drop the span and every keyword containing the city.
-CITY=$(grep -o '<span data-city>[^<]*</span>' "$SRC/cv-viktor-ganin-main.md" | head -1 | sed -e 's/<[^>]*>//g' -e 's/, *$//')
+CITY=$(grep -o '<span data-city>[^<]*</span>' "$CV" | head -1 | sed -e 's/<[^>]*>//g' -e 's/, *$//')
 [[ -n $CITY ]] || { echo "error: no <span data-city> in the CV" >&2; exit 1; }
 PUB=$(mktemp --suffix=.md)
 TMP=$(mktemp --suffix=.html)
 trap 'rm -f "$TMP" "$PUB"' EXIT
-grep -v -e '<!-- private -->' "$SRC/cv-viktor-ganin-main.md" \
+grep -v -e '<!-- private -->' "$CV" \
   | sed -e 's|<span data-city>[^<]*</span>||g' \
         -e "/^<!-- pdf-keywords:/s/ [^,]*$CITY[^,]*,//g" > "$PUB"
 
-# Web PDF: same layout and print settings as cv-viktor-ganin-main.pdf
+# Web PDF: same print settings as scripts/cv-to-pdf.sh
 {
   echo '<!doctype html><html><head><meta charset="utf-8"><title>Viktor Ganin — CV</title>'
   echo "<base href=\"file://$PWD/\">"
@@ -49,30 +51,18 @@ PY
   echo '<style>body{margin:24px auto;max-width:960px;background:#fff}'
   echo '.pdf-btn{display:inline-block;margin-top:6px;background:#4F46E5;color:#fff !important;text-decoration:none;padding:5px 12px;border-radius:4px;font-size:13px;line-height:1.6}'
   echo '.pdf-btn:hover{background:#3730a3}'
-  # Wide screens: no page break on screen, so space out the first full-width job (page 2 in the PDF) from the table
-  echo '@media screen and (min-width:721px){body>div>div[style*="break-before: page"]{margin-top:28px}}'
-  # Phones: stack the header cells and the two columns; inline styles need !important
+  # Phones: stack the header cells (photo first), let the date rows wrap, narrow the indents; inline styles need !important
   echo '@media screen and (max-width:720px){'
   echo ' body{margin:12px}'
   echo ' body>div{font-size:14px !important}'
-  echo ' body>div table,body>div tbody,body>div tr,body>div td{display:block;width:100% !important;box-sizing:border-box}'
-  echo ' body>div>table:first-of-type tr{display:flex;flex-direction:column}'
-  echo ' body>div>table:first-of-type td{padding:0 0 12px 0 !important;text-align:left !important}'
-  echo ' body>div>table:first-of-type td:nth-child(2){order:-1;text-align:center !important}'
-  echo ' body>div>table:first-of-type td:nth-child(3){padding-left:40px !important;line-height:1.9 !important}'
-  echo ' body>div>table:last-of-type td{padding:0 !important}'
-  # One flex column: header, skills, work experience (both table columns' jobs, then the full-width jobs after the table), then the rest of the right column
-  echo ' body>div{display:flex;flex-direction:column}'
-  echo ' body>div>table:first-of-type{order:-2}'
-  echo ' body>div>table:last-of-type,body>div>table:last-of-type>tbody,body>div>table:last-of-type>tbody>tr,body>div>table:last-of-type>tbody>tr>td{display:contents}'
-  echo ' body>div>table:last-of-type>tbody>tr>td:last-child>*{order:1}'
-  echo ' body>div>table:last-of-type>tbody>tr>td:last-child>:nth-child(-n+2){order:-1}'
-  echo ' body>div>table:last-of-type>tbody>tr>td:last-child>:nth-child(2){margin-bottom:22px !important}'
-  echo ' body>div>table:last-of-type>tbody>tr>td:last-child>:nth-child(3){margin-top:18px}'
-  echo ' body>div>table:last-of-type td:first-child>div[style*="padding-left: 40px"],body>div>div[style*="padding-left: 40px"]{padding-left:22px !important}'
-  echo ' body>div>table:last-of-type td:first-child>div[style*="border-left"],body>div>div[style*="border-left"]{border-left-width:12px !important;padding-left:10px !important}'
-  echo ' body>div>div[style*="border-left"]{margin-top:14px}'
-  echo ' body>div>table:last-of-type td:first-child>div[style*="margin: 0 0 8px 40px"]{margin-left:0 !important}'
+  echo ' body>div>table,body>div>table tbody,body>div>table td{display:block;width:100% !important;box-sizing:border-box}'
+  echo ' body>div>table tr{display:flex;flex-direction:column}'
+  echo ' body>div>table td{padding:0 0 12px 0 !important;text-align:left !important;white-space:normal !important}'
+  echo ' body>div>table td:nth-child(2){order:-1;text-align:center !important}'
+  echo ' body>div>table td:nth-child(3){line-height:1.9 !important}'
+  echo ' body>div ul[style*="padding-left: 42px"]{padding-left:22px !important}'
+  echo ' body>div [style*="justify-content: space-between"]{flex-wrap:wrap;column-gap:10px}'
+  echo ' body>div>div[style*="gap: 24px"]{flex-direction:column;gap:10px !important}'
   echo ' img{width:110px !important;height:110px !important}'
   echo '}'
   # Dark theme: the CV colours are inline styles, so override them by their values; screen only, PDF and print stay light
@@ -88,6 +78,11 @@ PY
     echo "$p [style*=\"color: #4F46E5\"]{color:#8f96ff !important}"
     echo "$p [style*=\"solid #2d3a45\"]{border-color:#56687a !important}"
     echo "$p [style*=\"border-bottom: 2px solid #4F46E5\"]{border-bottom-color:#7b7ff7 !important}"
+    echo "$p [style*=\"border-left: 5px solid #4F46E5\"],$p [style*=\"border-left: 2px solid #4F46E5\"]{border-left-color:#7b7ff7 !important}"
+    echo "$p [style*=\"background: #E2E8F0\"]{background:#242a33 !important}"
+    echo "$p [style*=\"background: #EEF2FF\"]{background:#20234a !important}"
+    echo "$p [style*=\"solid #C7D2FE\"]{border-color:#3b3f73 !important}"
+    echo "$p [style*=\"border: 1.5px solid #4F46E5\"]{border-color:#8f96ff !important}"
     echo "$p a{color:#8ab4f8}"
     echo "$p svg [fill=\"#4F46E5\"]{fill:#8f96ff}"
     echo "$p svg [stroke=\"#fff\"]{stroke:#16181d}"
@@ -114,9 +109,10 @@ PY
 } > index.html
 if grep -qi -e 'mailto:' -e '@gmail\.com' -e 't\.me/' index.html; then echo "error: private contact still in index.html" >&2; exit 1; fi
 if pdftotext viktor-ganin-cv.pdf - | grep -qi -e '@gmail\.com' -e 't\.me/'; then echo "error: private contact still in viktor-ganin-cv.pdf" >&2; exit 1; fi
-pdfinfo viktor-ganin-cv.pdf | grep -q '^Keywords:' || { echo "error: PDF metadata missing" >&2; exit 1; }
+INFO=$(pdfinfo viktor-ganin-cv.pdf)
+grep -q '^Keywords:' <<<"$INFO" || { echo "error: PDF metadata missing" >&2; exit 1; }
 grep -q 'class="pdf-btn"' index.html || { echo "error: download button missing" >&2; exit 1; }
 grep -q 'class="theme-btn"' index.html || { echo "error: theme button missing" >&2; exit 1; }
 if grep -q 'data-city' index.html; then echo "error: city still in the public header" >&2; exit 1; fi
-if pdfinfo viktor-ganin-cv.pdf | grep -q "^Keywords:.*$CITY" || grep -q "<meta name=\"keywords\"[^>]*$CITY" index.html; then echo "error: city still in the public keywords" >&2; exit 1; fi
+if grep -q "^Keywords:.*$CITY" <<<"$INFO" || grep -q "<meta name=\"keywords\"[^>]*$CITY" index.html; then echo "error: city still in the public keywords" >&2; exit 1; fi
 echo "index.html and viktor-ganin-cv.pdf rebuilt"
