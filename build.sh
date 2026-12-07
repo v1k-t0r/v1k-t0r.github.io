@@ -40,11 +40,21 @@ with pikepdf.open(out, allow_overwriting_input=True) as pdf:
         pdf.docinfo["/" + key.capitalize()] = value
     pdf.save(out)
 PY
+# Link-preview image (1200x630) for og:image
+chromium-browser --headless --disable-gpu --no-sandbox --hide-scrollbars --allow-file-access-from-files \
+  --window-size=1200,630 --screenshot="$PWD/og-image.png" "file://$PWD/og-image.html" >/dev/null 2>&1
+[[ $(file -b og-image.png) == *"1200 x 630"* ]] || { echo "error: og-image.png not rendered at 1200x630" >&2; exit 1; }
 {
   echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
   echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
   echo '<meta name="robots" content="noindex">'
   echo '<title>Viktor Ganin — DevOps Engineer</title>'
+  # Link preview (og-image.png, rendered from og-image.html above)
+  echo '<meta name="description" content="Viktor Ganin, DevOps / Platform Engineer / SRE: CV and PDF download.">'
+  echo '<meta property="og:type" content="profile"><meta property="og:url" content="https://v1k-t0r.github.io/">'
+  echo '<meta property="og:title" content="Viktor Ganin — DevOps Engineer"><meta property="og:description" content="DevOps / Platform Engineer / SRE: AWS, Kubernetes, Terraform. CV and PDF download.">'
+  echo '<meta property="og:image" content="https://v1k-t0r.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Viktor Ganin, DevOps Engineer | Platform Engineer | SRE">'
+  echo '<meta name="twitter:card" content="summary_large_image">'
   echo '<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.className=t}catch(e){}</script>'
   # Same author/keywords as the PDF metadata
   sed -n 's/^<!-- pdf-\(author\|keywords\): \(.*\) -->$/<meta name="\1" content="\2">/p' "$PUB"
@@ -114,6 +124,6 @@ INFO=$(pdfinfo viktor-ganin-cv.pdf)
 grep -q '^Keywords:' <<<"$INFO" || { echo "error: PDF metadata missing" >&2; exit 1; }
 grep -q 'class="pdf-btn"' index.html || { echo "error: download button missing" >&2; exit 1; }
 grep -q 'class="theme-btn"' index.html || { echo "error: theme button missing" >&2; exit 1; }
-if grep -q 'data-city' index.html; then echo "error: city still in the public header" >&2; exit 1; fi
+if grep -q 'data-city' index.html || grep -qi "$CITY" og-image.html; then echo "error: city still in the public header" >&2; exit 1; fi
 if grep -q "^Keywords:.*$CITY" <<<"$INFO" || grep -q "<meta name=\"keywords\"[^>]*$CITY" index.html; then echo "error: city still in the public keywords" >&2; exit 1; fi
 echo "index.html and viktor-ganin-cv.pdf rebuilt"
