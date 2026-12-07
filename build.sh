@@ -75,6 +75,7 @@ PY
     echo "$p [style*=\"color: #444\"]{color:#b9bdc5 !important}"
     echo "$p [style*=\"color: #555\"]{color:#a9aeb7 !important}"
     echo "$p [style*=\"color: #777\"]{color:#939aa4 !important}"
+    echo "$p [style*=\"color: #2d3a45\"]{color:#c3c8d0 !important}"
     echo "$p [style*=\"color: #4F46E5\"]{color:#8f96ff !important}"
     echo "$p [style*=\"solid #2d3a45\"]{border-color:#56687a !important}"
     echo "$p [style*=\"border-bottom: 2px solid #4F46E5\"]{border-bottom-color:#7b7ff7 !important}"
