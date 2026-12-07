@@ -50,9 +50,9 @@ chromium-browser --headless --disable-gpu --no-sandbox --hide-scrollbars --allow
   echo '<meta name="robots" content="noindex">'
   echo '<title>Viktor Ganin — DevOps Engineer</title>'
   # Link preview (og-image.png, rendered from og-image.html above)
-  echo '<meta name="description" content="Viktor Ganin, DevOps / Platform Engineer / SRE: CV and PDF download.">'
+  echo '<meta name="description" content="Viktor Ganin, DevOps / Platform Engineer / SRE with 7 years running production AWS infrastructure, 5 of them on Kubernetes. Terraform, GitLab CI, Argo CD. CV and PDF download.">'
   echo '<meta property="og:type" content="profile"><meta property="og:url" content="https://v1k-t0r.github.io/">'
-  echo '<meta property="og:title" content="Viktor Ganin — DevOps Engineer"><meta property="og:description" content="DevOps / Platform Engineer / SRE: AWS, Kubernetes, Terraform. CV and PDF download.">'
+  echo '<meta property="og:title" content="Viktor Ganin — DevOps Engineer"><meta property="og:description" content="DevOps / Platform Engineer / SRE with 7 years running production AWS infrastructure, 5 of them on Kubernetes. Terraform, GitLab CI, Argo CD. CV and PDF download.">'
   echo '<meta property="og:image" content="https://v1k-t0r.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Viktor Ganin, DevOps Engineer | Platform Engineer | SRE">'
   echo '<meta name="twitter:card" content="summary_large_image">'
   echo '<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.className=t}catch(e){}</script>'
